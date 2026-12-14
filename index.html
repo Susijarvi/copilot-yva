@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<!--
+  Copilot-YVA-laskuri, https://yva.wolflake.fi/
+  Copyright (c) 2026 Oy Wolflake Consulting Ab, Jami Susijärvi
+  Required Notice: Copyright Oy Wolflake Consulting Ab (https://wolflake.fi)
+
+  Lisenssi: PolyForm Noncommercial License 1.0.0
+  https://polyformproject.org/licenses/noncommercial/1.0.0
+  Ei-kaupallinen käyttö, muokkaus ja jakaminen on sallittu lisenssin ehdoin.
+  Kaupalliseen käyttöön tarvitaan erillinen lupa: wolflake.fi
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copilot-YVA-laskuri</title>
+<meta name="claude:search" content="Suomenkielinen laskuri, joka laatii Microsoft 365 Copilotin käytöstä ympäristövaikutusten arvion organisaation käyttäjämäärän ja käyttötapojen perusteella. Käyttäjä syöttää lähtötiedot, ja sivu laskee sähkönkulutuksen, hiilidioksidipäästöt ja vedenkulutuksen vaihteluväleineen sekä tuottaa kopioitavan arviointiselosteen, joka käy läpi kaikki ympäristövaikutusluokat lähdeviitteineen. Valinnaisina osina ovat vertailu työpaikan muuhun sähkönkulutukseen ja työajan säästön nettovaikutus. Ulkoasu on uutislehtimäinen: valkoinen pohja, punainen korostusväri ja sinertävät paneelit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#4a5560,#a9b6be);--red:light-dark(#e3120b,#ff5a4f);--sl:light-dark(#2e6f8e,#7fb8d4);--pan:light-dark(#e3ecf0,#18262e);--rule:light-dark(#c9d3d8,#2b3b44);--serif:"Source Serif 4",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:var(--sl)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--rule)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:6px 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:14px;color:var(--mut);padding:8px 0}
+.hero{padding:26px 0 20px}
+.hero h1{font-size:clamp(30px,5vw,50px);max-width:24ch}
+.hero p{max-width:70ch;color:var(--mut);font-size:17px;margin:14px 0 0}
+</style>
+<header>
+<div class="w top"><span class="tab">Copilot-YVA</span><span class="brand">Oy Wolflake Consulting Ab · wolflake.fi</span></div>
+<div class="w hero">
+<h1>Microsoft 365 Copilotin ympäristövaikutusten arviointi</h1>
+<p>Syötä käyttäjämäärä ja käyttö. Laskuri tuottaa arviointiselosteen, joka käy läpi kaikki ympäristövaikutusluokat, esittää tulokset vaihteluväleineen ja viittaa jokaisen kertoimen lähteeseen. Selosteen voi kopioida asiakirjapohjaan ja viedä päätöksentekoon.</p>
+</div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:1px solid var(--rule)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+.inp{background:var(--pan);padding:24px 20px}
+.inp h2,.out h2{font-size:24px;margin-bottom:14px}
+.exn{font-size:14px;color:var(--mut);margin:-6px 0 14px}.exl{font-size:13px;font-weight:600;margin:0 0 6px}
+.exw{border:2px solid var(--red);padding:10px 14px;margin:0 0 16px;font-weight:600}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pre button{border:1px solid var(--sl);background:transparent;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.pre button:hover{background:var(--bg)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.f label{font-weight:500}
+.f small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.4}
+.f input,.f select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);text-align:right}
+.f.wide{grid-template-columns:minmax(0,1fr)}
+.f.wide input,.f.wide select{text-align:left}
+.f textarea{width:100%;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.inp h3.sub{font-size:20px;margin:22px 0 4px}
+.ck{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);min-height:52px;font-weight:500;cursor:pointer}
+.ck input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--sl);min-height:44px;border-top:1px solid var(--rule)}
+.out{padding:24px 20px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:3px solid var(--ink)}
+.big div{padding:14px 14px 14px 0;border-bottom:1px solid var(--rule)}
+.big b{display:block;font-family:var(--serif);font-size:clamp(30px,4vw,44px);line-height:1.05}
+.big span{display:block;font-size:14px;color:var(--mut)}
+.big i{display:block;font-style:normal;font-size:13px;color:var(--sl);font-weight:600;margin-top:2px}
+.big .hl b{color:var(--red)}
+.out h3{font-size:20px;margin:22px 0 10px}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .t{height:24px;background:var(--pan);position:relative}
+.bar .t u{display:block;height:100%;background:var(--sl)}
+.bar.me .t u{background:var(--red)}
+.bar .t em{position:absolute;left:6px;top:2px;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr);gap:2px}}
+.net{margin-top:10px;padding:14px 16px;border-left:4px solid var(--red);background:var(--pan);font-size:15px}
+.net p{margin:0 0 6px}.net p:last-child{margin:0}
+[hidden]{display:none!important}
+</style>
+<section class="w app" id="laskuri">
+<form class="inp" id="frm" autocomplete="off">
+<h2>Lähtötiedot</h2>
+<p class="exn">Lomakkeella on valmiina esimerkkiarvot. Korvaa ne oman organisaatiosi tiedoilla, tai kokeile laskuria valmiilla esimerkillä.</p>
+<p class="exl">Kokeile esimerkillä</p>
+<div class="pre" id="pre"></div>
+<div class="f wide"><label for="org">Organisaatio</label><input id="org" value="Esimerkkikunta"></div>
+<div class="f"><label for="users">Copilot-käyttäjiä</label><input id="users" type="number" min="0" step="1" value="40"></div>
+<div class="f"><label for="qT">Tavallisia kyselyjä / käyttäjä / työpäivä</label><input id="qT" type="number" min="0" step="1" value="20"><small>Tekstin muokkaus, tiivistys, sähköposti, haku. 0,31 Wh, vaihteluväli 0,16–2,9.</small></div>
+<div class="f"><label for="qL">Pitkiä tai päättelyä vaativia ajoja / käyttäjä / työpäivä</label><input id="qL" type="number" min="0" step="1" value="2"><small>Researcher, Analyst, agentit, pitkät raportit. 3,91 Wh (2,15–7,05).</small></div>
+<div class="f"><label for="days">Työpäiviä vuodessa</label><input id="days" type="number" min="0" max="366" step="1" value="220"></div>
+<div class="f wide"><label for="src">Käyttötiedon lähde</label><select id="src"><option value="arvio">Arvio</option><option value="dash">Copilot Dashboard (Viva Insights), kattavin</option><option value="admin">Microsoft 365 -hallintakeskuksen käyttöraportti</option></select><small id="srcH"></small></div>
+<div class="f wide"><label for="flex">Flex routing (laskenta EU:n ulkopuolella ruuhkassa)</label><select id="flex"><option value="1">Päällä tai ei tiedossa</option><option value="0">Pois päältä, laskenta pysyy EU:ssa</option></select><small>Asetus on Microsoft 365 -hallintakeskuksessa. Se vaikuttaa päästökertoimen ylärajaan.</small></div>
+<label class="ck"><input type="checkbox" id="cmp" checked>Suhteuta työpaikan muuhun kulutukseen</label>
+<label class="ck"><input type="checkbox" id="tsOn">Vertaa työajan säästöön (nettovaikutus)</label>
+<h3 class="sub">Selosteen tiedot</h3>
+<div class="f wide"><label for="otype">Organisaatiotyyppi</label><select id="otype"><option value="kunta">Kunta tai kuntayhtymä</option><option value="julk">Muu julkinen organisaatio</option><option value="yr">Yritys tai yhdistys</option></select></div>
+<div class="f wide"><label for="author">Laatija</label><input id="author" placeholder="Nimi ja tehtävänimike"></div>
+<div class="f wide"><label for="aorg">Laatijan organisaatio</label><input id="aorg" placeholder="Jätä tyhjäksi, jos laatija on omaa henkilöstöä"></div>
+<div class="f wide"><label for="qual">Laatijan pätevyys</label><textarea id="qual" rows="2" placeholder="Esim. koulutus, sertifikaatit ja kokemus aiheesta"></textarea></div>
+<div class="f wide"><label for="dnro">Asianumero</label><input id="dnro" placeholder="Esim. KH 123/2026"></div>
+<div class="f wide"><label for="btype">Arvioinnin peruste</label><select id="btype"><option value="oma">Organisaation oma päätös</option><option value="viran">Viranomaisen suositus tai ohjeistus</option><option value="muu">Muu</option></select></div>
+<div class="f wide"><label for="basis">Perusteen tarkennus (vapaaehtoinen)</label><textarea id="basis" rows="2" placeholder="Esim. osa tekoälyn käytön periaatteiden valmistelua"></textarea><small>Valinnalla Muu tämä teksti on selosteessa perusteena.</small></div>
+<div class="f wide"><label for="ref">Viite (vapaaehtoinen)</label><input id="ref" placeholder="Esim. KH 12.1.2027 § 15 tai suosituksen diaarinumero"><small>Jos peruste on viranomaisen suositus ja viite puuttuu, selosteessa lukee [täydennä].</small></div>
+<details class="adv"><summary>Laskennan lisäoletukset</summary>
+<div class="f"><label for="tsL">Työajan säästö, alaraja min/pv</label><input id="tsL" type="number" min="0" step="1" value="17"></div>
+<div class="f"><label for="tsB">Työajan säästö, perusarvo min/pv</label><input id="tsB" type="number" min="0" step="1" value="19"></div>
+<div class="f"><label for="tsH">Työajan säästö, yläraja min/pv</label><input id="tsH" type="number" min="0" step="1" value="26"><small>Oletukset Britannian valtionhallinnon Copilot-tutkimuksista. Korvaa omalla mittauksella, jos sellainen on.</small></div>
+<div class="f"><label for="hrs">Työpäivän pituus h</label><input id="hrs" type="number" min="1" max="12" step="0.5" value="7.5"></div>
+</details>
+</form>
+
+<div class="out" aria-live="polite">
+<h2 id="oh">Arvio vuodessa</h2>
+<div class="big">
+<div class="hl"><b id="kwh"></b><span>kWh sähköä vuodessa</span><i id="kwhR"></i></div>
+<div><b id="co2"></b><span>kg CO2 vuodessa</span><i id="co2R"></i></div>
+<div><b id="wat"></b><span>litraa jäähdytysvettä</span><i id="watR"></i></div>
+<div><b id="per"></b><span>kWh per käyttäjä</span><i id="perR"></i></div>
+</div>
+<p class="note">Iso luku on perusarvio, sen alla vaihteluväli. Sähkö kuluu datakeskuksessa, ei organisaation omissa tiloissa.</p>
+<div id="cmpBox"><h3>Käyttäjää kohti vuodessa, kWh</h3><div class="bars" id="bars"></div><p class="note" id="barNote"></p></div>
+<div id="netBox"><h3>Nettovaikutus, kun työajan säästö huomioidaan</h3><div class="net" id="net"></div></div>
+</div>
+</section>
+
+<style>
+.doc{padding:34px 0;border-bottom:1px solid var(--rule)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px}
+.doc .hd{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.doc h2{font-size:clamp(26px,3.4vw,36px)}
+.btn{background:var(--red);color:#fff;border:0;padding:12px 18px;min-height:44px;font-weight:600;cursor:pointer}
+#cpok{font-size:14px;color:var(--sl);margin-left:10px}
+.paper{border:1px solid var(--rule);padding:clamp(16px,3vw,40px);max-width:900px;font-size:16px}
+.paper h3{font-size:clamp(22px,3vw,28px);margin:0 0 10px}
+.paper h4{font-size:19px;margin:26px 0 6px;padding-top:10px;border-top:1px solid var(--rule)}
+.paper h5{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:14px 0 2px}
+.paper p,.paper li{margin:5px 0;max-width:72ch}
+.paper ul,.paper ol{padding-left:22px;margin:6px 0}
+.paper table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;border:0}
+.paper th,.paper td{border:0;border-top:1px solid var(--rule);padding:6px 10px 6px 0;vertical-align:top;text-align:left}
+.paper th{font-weight:600;border-top:2px solid var(--ink)}
+.paper sup{font-size:11px;color:var(--sl);font-weight:600}
+.paper .src{padding-left:2.4em}.paper .src li{font-size:13.5px;overflow-wrap:anywhere}
+.paper .sig{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;font-size:14px}
+.paper .sig div{border-top:1px solid var(--ink);padding-top:6px;margin-top:34px}
+@media print{:root{color-scheme:light!important}header,.app,.doc .hd,footer{display:none!important}body{background:#fff;color:#000}.w{max-width:none;padding:0}.doc{padding:0;border:0}.paper{border:0;padding:0;max-width:none;font-size:11pt}.paper h4,.paper h5{break-after:avoid}.paper tr,.paper li,.paper .sig,.paper .scroll{break-inside:avoid}.paper a{color:inherit;text-decoration:none}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:18mm}}
+</style>
+<section class="w doc" id="seloste">
+<div class="hd"><h2>Arviointiseloste</h2><div><button class="btn" id="cp" type="button">Kopioi seloste</button><button class="btn alt" id="pr" type="button" hidden>Tallenna PDF</button><span id="cpok"></span></div></div>
+<div class="paper" id="paper"></div>
+</section>
+
+<style>
+footer{background:var(--ink);color:var(--bg);padding:22px 0;font-size:14px}
+footer a{color:var(--bg)}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer><div class="w"><p>Laskuri on apuväline arvion laatimiseen. Luvut ovat julkaistuihin lähteisiin perustuvia suuruusluokka-arvioita, eivät mittauksia organisaation omasta käytöstä. Laatija vastaa selosteen sisällöstä ja lähtötiedoista.</p><p>Oy Wolflake Consulting Ab, Tampere · <a href="https://wolflake.fi">wolflake.fi</a> · Microsoft 365 -tietoturva ja Copilot-käyttöönotot</p><p>Laskurin lähdekoodi: PolyForm Noncommercial 1.0.0 -lisenssi (<a href="https://polyformproject.org/licenses/noncommercial/1.0.0">ehdot</a>). Ei-kaupallinen käyttö ja muokkaus on sallittu, kaupalliseen käyttöön kysy lupa.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ET=[0.16,0.31,2.9],EL=[2.15,3.91,7.05],WU=[0,0.334,1.083],PW=[0.04,0.09,0.19],EFFI=26,EFEU=213,EFW=445;
+const S=[
+['joule','Oviedo, F. ym. (2026). Energy use of AI inference: efficiency pathways and test-time scaling. Joule, 102430. Microsoftin tutkijoiden vertaisarvioitu malli suurille kielimalleille: mediaani 0,31 Wh kyselyä kohti (kvartiiliväli 0,16–0,60), pitkät päättelyajot mediaani 3,91 Wh (2,15–7,05).','https://arxiv.org/abs/2509.20241'],
+['msblog','Microsoft (15.6.2026). Scaling AI with 8 to 20x energy efficiency. Jäähdytysvesi 0,0–0,067 ml kyselyä kohti; Copilot mainitaan esimerkkinä, ei mittauskohteena.','https://www.microsoft.com/en-us/microsoft-cloud/blog/2026/06/15/scaling-ai-with-8-to-20x-energy-efficiency/'],
+['google','Elsworth, C. ym., Google (2025). Measuring the environmental impact of delivering AI at Google scale. Tuotantomittaus: mediaani 0,24 Wh, 0,03 g CO2e ja 0,26 ml vettä tekstikehotetta kohti.','https://arxiv.org/abs/2508.15734'],
+['openai','OpenAI (9.12.2026). How much water and electricity does AI use? Tuotantomittaus heinäkuulta 2026: sähkö mediaani 0,33 Wh ja keskiarvo 2,9 Wh kyselyä kohti; vesi datakeskuksessa mediaani 0,002 ml ja keskiarvo 0,97 ml.','https://openai.com/index/how-much-water-and-electricity-does-ai-use/'],
+['jegham','Jegham, N. ym. (2025). How Hungry is AI? Benchmarking Energy, Water, and Carbon Footprint of LLM Inference. Energiaintensiivisimmät mallit yli 29 Wh pitkää kehotetta kohti.','https://arxiv.org/abs/2505.09598'],
+['mistral','Mistral AI, Carbone 4 ja ADEME (22.7.2025). Mistral Large 2 -mallin elinkaariarviointi: 1,14 g CO2e, 45 ml vettä ja 0,16 mg Sb-ekv. 400 tokenin vastausta kohti. Koulutus ja 18 ensimmäistä käyttökuukautta yhteensä 20 400 t CO2e ja 281 000 m³ vettä. Palvelinlaitteiden valmistus 11 % päästöistä, 5 % vedestä ja 61 % materiaalien kulutuksesta. Arvioinnin vertaisarvioivat Resilio ja Hubblo.','https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai'],
+['fingrid','Fingrid. Ilmastovaikutukset. Suomessa kulutetun sähkön keskimääräinen päästökerroin 26 g CO2/kWh vuonna 2025.','https://www.fingrid.fi/en/grid/land-use-and-environment/environmental-impacts-of-transmission-lines/climate-impact/'],
+['ember','Ember (2025). European Electricity Review 2025. EU:n sähköntuotannon päästöintensiteetti 213 g CO2/kWh vuonna 2024.','https://ember-energy.org/latest-insights/european-electricity-review-2025/five-years-of-progress/'],
+['iea','IEA (2025). Electricity Mid-Year Update 2025. Maailman sähköntuotannon päästöintensiteetti 445 g CO2/kWh vuonna 2024.','https://www.iea.org/reports/electricity-mid-year-update-2025/emissions-power-generation-co2-emissions-are-plateauing'],
+['eudb','Microsoft Learn. Data, Privacy, and Security for Microsoft 365 Copilot; Flex routing (EU and EFTA). EU-asiakkaiden kielimallikutsut käsitellään EU Data Boundaryn sisällä; flex routing sallii käsittelyn sen ulkopuolella kuormitushuippujen aikana.','https://learn.microsoft.com/copilot/manage/copilot-flex-routing'],
+['msren','Microsoft (9.7.2026). Responsibly building the AI future. Tilikaudella 2025 yhtiö kattoi koko vuotuisen sähkönkulutuksensa uusiutuvan energian hankinnoilla.','https://blogs.microsoft.com/on-the-issues/2026/07/09/responsibly-building-the-ai-future/'],
+['helen','Helen (2020). Sähkölaitteiden kulutuslukuja. Kahvinkeitin 0,1 kWh/10 min, kannettava tietokone 0,04 kWh/h, tietokone 0,14–0,50 kWh/h.','https://prod.helen.fi/globalassets/asiakaspalvelu/kodit/energiankayton-neuvonta/kulutusluvut-2_2020.pdf'],
+['savonia','Savonia-ammattikorkeakoulu, GreenData (2023). ICT-laitteiden sähkönkulutus ja sen vähentäminen. Näyttö 100 kWh vuodessa, kun käyttö on 8 h päivässä noin 250 työpäivänä.','https://greendata.savonia.fi/wp-content/uploads/2023/04/ICT_esite_pdf.pdf'],
+['anwb','ANWB. Hoeveel stroom verbruikt een koffiezetapparaat? Papukone 0,02–0,05 kWh kuppia kohti.','https://www.anwb.nl/energie/energieverbruik/hoeveel-stroom-verbruikt-een-koffiezetapparaat'],
+['ym','Ympäristöministeriön asetus uuden rakennuksen energiatehokkuudesta 1010/2017, 11 § ja 22 §. Toimistorakennuksen vakioitu käyttö: valaistus 10 W/m², käyttöaika 11 h/vrk ja 5 pv/vko, käyttöaste 0,65.','https://www.finlex.fi/fi/lainsaadanto/2017/1010'],
+['traficom','Traficom. Henkilöautojen käyttövoimat ja hiilidioksidipäästöt. Liikennekäytössä olevat henkilöautot keskimäärin 132 g CO2/km vuoden 2025 lopussa.','https://tieto.traficom.fi/fi/tilastot/henkiloautojen-kayttovoimat-ja-hiilidioksidipaastot'],
+['gds','Government Digital Service (2.6.2025). Microsoft 365 Copilot Experiment: Cross-Government Findings Report. Yli 20 000 virkamiestä, itse raportoitu ajansäästö keskimäärin 26 min päivässä, ei vertailuryhmää.','https://www.gov.uk/government/publications/microsoft-365-copilot-experiment-cross-government-findings-report/microsoft-365-copilot-experiment-cross-government-findings-report-html'],
+['dwp','Department for Work and Pensions (29.1.2026). An Evaluation of DWP’s Microsoft 365 Copilot Trial. Vertailuryhmään perustuva arvio 19 min päivässä (95 %:n luottamusväli 17–22).','https://www.gov.uk/government/publications/an-evaluation-of-dwps-microsoft-copilot-365-trial/an-evaluation-of-dwps-microsoft-365-copilot-trial'],
+['kuntal','Kuntalaki 410/2015, 1 §.','https://www.finlex.fi/fi/lainsaadanto/2015/410'],
+['yval','Laki ympäristövaikutusten arviointimenettelystä 252/2017, 2 § ja 3 §.','https://www.finlex.fi/fi/lainsaadanto/2017/252'],
+['yvaa','Valtioneuvoston asetus ympäristövaikutusten arviointimenettelystä 277/2017, 4 §.','https://www.finlex.fi/fi/lainsaadanto/2017/277'],
+['tts','Työtehoseura (2020). Kestävä vedenkäyttö, tutkimusraportti. Kotitalouksien keskimääräinen vedenkulutus noin 113 litraa henkilöä kohden vuorokaudessa.','https://www.tts.fi/wp-content/uploads/2023/09/Kestava_vedenkaytto_tutkimusraportti_paivitetty_121020.pdf'],
+['dash','Microsoft Learn. Microsoft Copilot Dashboard ja Copilot-mittarit (Viva Insights). Total Copilot actions taken: Copilot-toiminnot yhteensä kaikissa sovelluksissa. Dashboard on käytettävissä, kun organisaatiolla on vähintään yksi Microsoft 365 Copilot -lisenssi; maksullista Viva Insights -lisenssiä ei tarvita.','https://learn.microsoft.com/viva/insights/advanced/reference/metrics#microsoft-copilot-metrics'],
+['msrep','Microsoft Learn. Microsoft 365 Copilot usage report; Connect to the Emissions Impact Dashboard for Microsoft 365.','https://learn.microsoft.com/microsoft-365/admin/activity-reports/microsoft-365-copilot-usage']
+];
+let used=[];
+const r=(...k)=>'<sup>['+k.map(x=>{let i=used.indexOf(x);if(i<0){used.push(x);i=used.length-1}return i+1}).join(', ')+']</sup>';
+const P=[
+ {n:'Pieni kunta, 4 lisenssiä',v:{org:'Pieni kunta',otype:'kunta',users:4,qT:15,qL:1}},
+ {n:'Keskikokoinen kunta, 150',v:{org:'Keskikokoinen kunta',otype:'kunta',users:150,qT:20,qL:2}},
+ {n:'Kaupunki, 2000',v:{org:'Kaupunki',otype:'kunta',users:2000,qT:20,qL:2}},
+ {n:'Tehokäyttäjät, 50',v:{org:'Asiantuntijaorganisaatio',otype:'yr',users:50,qT:50,qL:10}}
+];
+$('pre').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}">${p.n}</button>`).join('');
+const ids=['org','users','qT','qL','days','src','flex','otype','author','aorg','qual','dnro','btype','basis','ref','tsL','tsB','tsH','hrs'],cks=['cmp','tsOn'];
+try{
+ let s=JSON.parse(localStorage.getItem('copilotYva3')||'null');
+ if(!s){s=JSON.parse(localStorage.getItem('copilotYva2')||'null');if(s)delete s.tsOn}
+ if(!s){const o=JSON.parse(localStorage.getItem('copilotYva')||'null');if(o)s={org:o.org,users:o.users,qT:(+o.pS||0)+(+o.pL||0),qL:o.pR,days:o.days}}
+ if(s&&s.src)s.src={'Arvio':'arvio','Microsoft 365 -hallintakeskuksen Copilot-käyttöraportti':'admin','Viva Insights Copilot Dashboard':'dash'}[s.src]||s.src;
+ if(s&&s.basis&&/^Eduskunnan apulaisoikeusasiamiehen suositus arvioida tekoälyn käytön ympäristövaikutukset/.test(s.basis))s.basis='';
+ if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});cks.forEach(k=>{if(s[k]!=null)$(k).checked=s[k]})}
+}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=0)=>x.toLocaleString('fi-FI',{maximumFractionDigits:d,minimumFractionDigits:0});
+const sm=x=>Math.abs(x)>=100?nf(x):x.toLocaleString('fi-FI',{maximumSignificantDigits:2});
+const rg=(a,b)=>sm(Math.min(a,b))+'–'+sm(Math.max(a,b));
+const sg=x=>(x>0?'+':x<0?'−':'')+sm(Math.abs(x));
+const num=k=>Math.max(0,parseFloat(String($(k).value).replace(',','.'))||0);
+const tri=(u,a,c,b)=>b<=a?a:u<(c-a)/(b-a)?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));
+const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const tbl=(h,rows)=>`<div class="scroll"><table border="1" cellpadding="5" cellspacing="0"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+let txt='';
+const SRC={arvio:'Arvio',dash:'Copilot Dashboard (Viva Insights), mittari Total Copilot actions taken',admin:'Microsoft 365 -hallintakeskuksen Copilot-käyttöraportti'};
+const SRCH={arvio:'Kattavimmat luvut saat Copilot Dashboardista. Se on käytettävissä, kun organisaatiolla on vähintään yksi Copilot-lisenssi, eikä se vaadi Viva Insights -lisenssiä.',dash:'Käytä mittaria Total Copilot actions taken: toiminnot yhteensä ÷ aktiiviset käyttäjät ÷ jakson työpäivät. 28 päivän jaksossa on noin 20 työpäivää. Syötä tulos tavallisiin kyselyihin ja arvioi pitkien ajojen osuus.',admin:'Kehotteet yhteensä ÷ aktiiviset käyttäjät ÷ jakson työpäivät. 28 päivän jaksossa on noin 20 työpäivää. Raportti kattaa vain Copilot Chatin kehotteet, joten se voi aliarvioida käyttöä.'};
+function calc(){
+ $('srcH').textContent=SRCH[$('src').value]||'';
+ used=[];
+ const u=num('users'),qT=num('qT'),qL=num('qL'),d=num('days'),h=num('hrs')||7.5,flex=$('flex').value==='1';
+ const EF=[EFFI,EFEU,flex?EFW:EFEU];
+ const NT=u*qT*d,NL=u*qL*d,N=NT+NL;
+ const kwh=[0,1,2].map(i=>(NT*ET[i]+NL*EL[i])/1000);
+ const co2=kwh.map((k,i)=>k*EF[i]/1000),wat=kwh.map((k,i)=>k*WU[i]);
+ const pu=kwh.map(k=>u?k/u:0),ws=PW[1]*h*d,share=pu.map(x=>ws?x/ws*100:0);
+ const org=$('org').value.trim()||'Organisaatio',cmp=$('cmp').checked,tsOn=$('tsOn').checked;
+ const ts=[num('tsL'),num('tsB'),num('tsH')].sort((a,b)=>a-b);
+ $('oh').textContent=org+': arvio vuodessa';
+ $('kwh').textContent=sm(kwh[1]);$('kwhR').textContent=rg(kwh[0],kwh[2])+' kWh';
+ $('co2').textContent=sm(co2[1]);$('co2R').textContent=rg(co2[0],co2[2])+' kg';
+ $('wat').textContent=sm(wat[1]);$('watR').textContent=rg(wat[0],wat[2])+' l';
+ $('per').textContent=sm(pu[1]);$('perR').textContent=rg(pu[0],pu[2])+' kWh';
+ $('cmpBox').hidden=!cmp;$('netBox').hidden=!tsOn;
+ const bars=[['Copilot, perusarvio',pu[1],1,rg(pu[0],pu[2])],['Kahvinkeitin, pannullinen työpäivässä',0.1*d],['Näyttö',0.05*h*d],['Kannettava tietokone',0.04*h*d],['Pöytätietokone, vähintään',0.14*h*d]];
+ const mx=Math.max(...bars.map(b=>b[1]),1e-9);
+ $('bars').innerHTML=bars.map(b=>`<div class="bar${b[2]?' me':''}"><span>${b[0]}</span><div class="t"><u style="width:${Math.max(.4,b[1]/mx*100)}%"></u><em>${sm(b[1])} kWh${b[3]?' ('+b[3]+')':''}</em></div></div>`).join('');
+ $('barNote').textContent=`Laitteet ${nf(h,1)} h päivässä ${nf(d)} työpäivänä. Lähteet selosteen kohdassa Suhteutus.`;
+ const sav=[0,1,2].map(i=>ts[i]/60*d*PW[i]);
+ const sc=[['Varovainen',2,0],['Perus',1,1],['Suotuisa',0,2]].map(([n,a,s])=>({n,ai:pu[a],sv:sav[s],e:pu[a]-sav[s],c:(pu[a]*EF[a]-sav[s]*EFFI)/1000,ts:ts[s],p:PW[s],ef:EF[a]}));
+ const R=rnd(20261213);let ne=0,nc=0;const M=10000;
+ for(let i=0;i<M;i++){const e=(qT*tri(R(),...ET)+qL*tri(R(),...EL))*d/1000,s=tri(R(),ts[0],ts[1],ts[2])/60*d*tri(R(),...PW),f=tri(R(),EF[0],EF[1],EF[2]);if(e-s<0)ne++;if(e*f-s*EFFI<0)nc++}
+ const pe=ne/M*100,pc=nc/M*100;
+ const beT=[ET[0]/PW[2]/1000*3600,ET[1]/PW[1]/1000*3600,ET[2]/PW[0]/1000*3600],beL=[EL[0]/PW[2]/1000*60,EL[1]/PW[1]/1000*60,EL[2]/PW[0]/1000*60];
+ $('net').innerHTML=`<p><b>Suuntaa antava:</b> säästynyt aika käytetään yleensä muuhun työhön, joten kokonaiskulutus ei välttämättä pienene.</p><p>Perusarviolla Copilot kuluttaa <b>${sm(pu[1])} kWh</b> käyttäjää kohti vuodessa, ja ${nf(ts[1])} minuutin päivittäinen ajansäästö vastaa <b>${sm(sav[1])} kWh</b> työaseman sähköä. Sähkön nettovaikutus on <b>${sg(sc[1].e)} kWh</b> ja päästöjen <b>${sg(sc[1].c)} kg CO2</b> käyttäjää kohti.</p><p>Herkkyystarkastelussa sähkön nettovaikutus oli negatiivinen <b>${nf(pe)} %</b>:ssa ja päästöjen <b>${nf(pc)} %</b>:ssa yhdistelmistä.</p><p>Tavallinen kysely kattaa oman sähkönkulutuksensa, jos se säästää työasema-aikaa vähintään ${nf(beT[1])} sekuntia (${nf(beT[0])}–${nf(beT[2])} s).</p>`;
+ const today=new Date().toLocaleDateString('fi-FI');
+ const wsC=ws*EFFI/1000,cshare=pu.map((x,i)=>wsC?x*EF[i]/1000/wsC*100:0),ukm=pu.map((x,i)=>x*EF[i]/132);
+ const LF=EL[1]/ET[1],NE=NT+NL*LF,lc={c:NE*1.14/1000,w:NE*0.045,sb:NE*0.16/1000},lcU=u?lc.c/u:0,lcKm=lcU*1000/132,over=lc.c>co2[2];
+ const bt=$('btype').value,bx=$('basis').value.trim().replace(/[.\s]+$/,''),rf=$('ref').value.trim();
+ const basisTxt=(bt==='viran'?'Arvio on laadittu organisaatiolle annetun viranomaisen suosituksen tai ohjeistuksen perusteella':bt==='muu'?'Arvion laatimisen peruste: '+(bx?esc(bx):'[täydennä]'):'Arvio on laadittu organisaation oman päätöksen perusteella')+(()=>{const pts=[];if(bt!=='muu'&&bx)pts.push(esc(bx));if(rf)pts.push('viite: '+esc(rf));else if(bt==='viran')pts.push('viite: [täydennä]');return pts.length?' ('+pts.join(', ')+').':'.'})();
+ const isEx=P.some(p=>p.v.users==u&&p.v.qT==qT&&p.v.qL==qL)||(u==40&&qT==20&&qL==2)||P.some(p=>p.v.org===$('org').value.trim())||$('org').value.trim()==='Esimerkkikunta';
+ const tx=k=>{const v=$(k).value.trim();return v?esc(v):'[täydennä]'};
+ const author=$('author').value.trim(),aorg=$('aorg').value.trim(),ot=$('otype').value;
+ const authorTxt=author?esc(author)+(aorg?', '+esc(aorg):''):'[täydennä]';
+ const car=co2.map(c=>c*1000/132),light=10*0.65*(11/24)*(5/7)*8.76;
+ const sec=[];
+ sec.push(['Tiivistelmä',`<p>${esc(org)} käyttää Microsoft 365 Copilot -tekoälyavustajaa ${nf(u)} käyttäjän toimistotyössä. Tämä asiakirja arvioi käytön ympäristövaikutukset kaikissa ympäristövaikutusluokissa.</p>
+<p>Käytön arvioitu sähkönkulutus datakeskuksissa on <b>${sm(kwh[1])} kWh vuodessa</b> (vaihteluväli ${rg(kwh[0],kwh[2])} kWh). Siitä aiheutuu <b>${sm(co2[1])} kg hiilidioksidipäästöjä</b> (${rg(co2[0],co2[2])} kg) ja noin <b>${sm(wat[1])} litran vedenkulutus</b> (${rg(wat[0],wat[2])} l). Käyttäjää kohti sähköä kuluu ${sm(pu[1])} kWh vuodessa, mikä on ${sm(share[1])} % käyttäjän työaseman vuotuisesta sähkönkulutuksesta (${rg(share[0],share[2])} %). Päästöinä käyttäjää kohti syntyy ${sm(co2[1]/(u||1))} kg CO2 vuodessa (${rg(co2[0]/(u||1),co2[2]/(u||1))} kg), mikä vastaa ${sm(ukm[1])} kilometriä keskimääräisellä henkilöautolla (${rg(ukm[0],ukm[2])} km).</p>
+<p>Edellä esitetyt luvut ovat laskennallisia vaihteluvälejä, jotka kattavat kielimallin käytön datakeskuksessa. Ulkopuolisten asiantuntijoiden kanssa laadittuun ja vertaisarvioituun elinkaariarviointiin perustuva vertailu antaa ${sm(lc.c)} kg CO2e ja ${sm(lc.w)} litraa vettä vuodessa${over?', eli päästöt ovat laskennallisen vaihteluvälin ylärajaa suuremmat':''}. Vertailuluvussa on mukana myös palvelinlaitteiden valmistus, ja se koskee toista kielimallia (kohta Vaikutukset ympäristötekijöittäin). Johtopäätös on tarkistettu myös tällä luvulla.</p>
+<p>Maaperään, vesistöihin, luonnon monimuotoisuuteen, maisemaan tai ihmisten elinoloihin toiminnalla ei ole suoria vaikutuksia organisaation toimialueella. Välilliset vaikutukset syntyvät datakeskuksissa ja laitteiden valmistuksessa. Johtopäätökset ja niiden perusteet on esitetty kohdassa Merkittävyyden arviointi ja johtopäätös.</p>`]);
+ sec.push(['Tausta ja arvioinnin luonne',`<p>${ot==='kunta'?'Kunnan on järjestettävä palvelunsa taloudellisesti, sosiaalisesti ja ympäristöllisesti kestävällä tavalla.'+r('kuntal')+' ':''}${basisTxt}</p>
+<p>Arvio ei ole ympäristövaikutusten arviointimenettelystä annetun lain mukainen menettely. Lakia sovelletaan hankkeisiin, joilla todennäköisesti on merkittäviä ympäristövaikutuksia, ja arvioitavat hankkeet luetellaan lain liitteessä 1.${r('yval')} Ohjelmistopalvelun käyttö toimistotyössä ei ole tällainen hanke, joten kyse on vapaaehtoisesta selvityksestä. Selkeyden ja vertailtavuuden vuoksi asiakirjan rakenne noudattaa soveltuvin osin arviointiselostuksen sisältövaatimuksia,${r('yvaa')} ja vaikutukset käydään läpi lain 2 §:n mukaisissa vaikutusluokissa.${r('yval')}</p>`]);
+ sec.push(['Arvioitava toiminta',`${tbl(['Tieto','Arvo'],[['Palvelu','Microsoft 365 Copilot (pilvipalvelu, Microsoft)'],['Käyttäjiä',nf(u)],['Tavallisia kyselyjä',`${nf(qT)} / käyttäjä / työpäivä, yhteensä ${nf(NT)} vuodessa`],['Pitkiä tai päättelyä vaativia ajoja',`${nf(qL)} / käyttäjä / työpäivä, yhteensä ${nf(NL)} vuodessa`],['Työpäiviä vuodessa',nf(d)],['Käyttötiedon lähde',SRC[$('src').value]],['Flex routing',flex?'Päällä tai ei tiedossa':'Pois päältä']])}
+<p>Toiminta on jatkuvaa. Se ei edellytä rakentamista, lupia eikä muutoksia organisaation tiloihin tai laitteisiin. Kielimallin laskenta tapahtuu Microsoftin datakeskuksissa. EU-asiakkaiden kyselyt käsitellään EU Data Boundaryn sisällä.${r('eudb')} ${flex?'Flex routing -asetus on päällä tai sen tila ei ole tiedossa, joten käsittely voi kuormitushuippujen aikana tapahtua myös EU:n ulkopuolella. Käsittelyn tarkka sijainti ei ole asiakkaan tiedossa.':'Flex routing -asetus on pois päältä, joten käsittely pysyy EU:n alueella myös kuormitushuippujen aikana. Käsittelymaata EU:n sisällä ei ole asiakkaan tiedossa.'}</p>`]);
+ sec.push(['Vaihtoehdot ja rajaus',`<p><b>VE0:</b> Copilotia ei käytetä. Samat työtehtävät tehdään ilman tekoälyavustajaa. <b>VE1:</b> Copilotia käytetään edellä kuvatulla tavalla.</p>
+<p><b>Määrällisesti arvioidaan</b> kielimallin käytön (inferenssin) sähkönkulutus datakeskuksessa jäähdytys ja muu infrastruktuuri mukaan lukien, siitä aiheutuvat hiilidioksidipäästöt sekä jäähdytysveden kulutus datakeskuksessa. <b>Vertailuluvuin arvioidaan</b> palvelinlaitteiden valmistus ja käytöstä poisto. <b>Laadullisesti arvioidaan</b> mallien koulutus sekä muut vaikutusluokat. <b>Arvioon eivät sisälly</b> käyttäjien päätelaitteet, toimitilat ja tietoliikenne, koska ne ovat käytössä kummassakin vaihtoehdossa samalla tavalla.</p>`]);
+ sec.push(['Nykytila ja kehitys ilman toimintaa',`<p>Vaihtoehdossa VE0 organisaation toimistotyön ympäristökuormitus muodostuu toimitilojen energiankäytöstä, päätelaitteista, muista pilvipalveluista ja liikkumisesta. Copilotin käyttö ei muuta näitä, vaan tuo niiden rinnalle datakeskuksissa tapahtuvan laskennan. Jos Copilotia ei käytetä, tässä arvioitua lisäkulutusta ei synny, mutta samojen tehtävien tekemiseen kuluu enemmän työaikaa.</p>`]);
+ sec.push(['Menetelmä ja kertoimet',`<p>Sähkönkulutus = (tavalliset kyselyt × Wh/kysely + pitkät ajot × Wh/ajo) / 1000. Päästöt = sähkönkulutus × sähkön päästökerroin. Vedenkulutus = sähkönkulutus × vesikerroin. Jokaiselle kertoimelle käytetään alarajaa, perusarvoa ja ylärajaa. Tulosten alaraja lasketaan kaikilla alarajoilla ja yläraja kaikilla ylärajoilla, joten vaihteluväli on tarkoituksella leveä. Vaihteluväli on laskennallinen: se kuvaa tässä käytettyjen kertoimien vaihtelua, ei kaikkien julkaistujen arvioiden vaihtelua. Menetelmältään erilainen elinkaariarviointi voi antaa ylärajaa suuremman tuloksen, ja se on esitetty erikseen vertailulukuna.</p>
+${tbl(['Kerroin','Alaraja','Perusarvo','Yläraja','Peruste'],[
+['Tavallinen kysely, Wh','0,16','0,31','2,9','Alaraja ja perusarvo: tyypillisen kyselyn kvartiilin alaraja ja mediaani'+r('joule')+', tuotantomittaukset tukevat: 0,24 Wh'+r('google')+' ja 0,33 Wh'+r('openai')+'. Yläraja: OpenAI:n tuotantomittauksen keskiarvo kaikista kyselyistä'+r('openai')],
+['Pitkä tai päättelyä vaativa ajo, Wh','2,15','3,91','7,05','Mediaani ja kvartiiliväli, noin 5 000 tokenin vastaus'+r('joule')],
+['Sähkön päästökerroin, g CO2/kWh',EF[0],EF[1],EF[2],'Suomi'+r('fingrid')+', EU'+r('ember')+(flex?', maailma'+r('iea'):'')+'. Sijaintiperusteinen laskenta'],
+['Jäähdytysvesi, l/kWh','0','0,33','1,08','Johdettu jakamalla lähteen vesiluku sen energialuvulla: Microsoftin alaraja'+r('msblog')+', OpenAI:n keskiarvot'+r('openai')+', Googlen mediaanit'+r('google')]
+])}
+<p>Ylärajan perustelu: Joulen tutkimuksen vaihteluväli kuvaa tyypillisen kyselyn kulutuksen epävarmuutta, ei kyselyjen kokojakaumaa. Vuotuinen kokonaiskulutus määräytyy keskiarvokyselyn mukaan, ja keskiarvo on mediaania selvästi suurempi, koska pieni osa raskaista ajoista kuluttaa suurimman osan sähköstä.${r('openai')} Ylärajassa jokaisen tavallisen kyselyn kulutukseksi oletetaan siksi OpenAI:n mittaama keskiarvo 2,9 Wh. Luku sisältää raskaita ohjelmointiajoja, joten se on toimistokäytölle varovainen.</p>
+<p>Microsoft ei julkaise Copilotille omaa kyselykohtaista kulutuslukua. Tavallisen kyselyn alaraja ja perusarvo sekä pitkien ajojen kertoimet ovat Microsoftin tutkijoiden vertaisarvioidusta mallista, joka kuvaa suuria kielimalleja laajassa tuotantokäytössä.${r('joule','msblog')} Tavallisen kyselyn yläraja on OpenAI:n tuotantomittauksesta.${r('openai')}</p>`]);
+ sec.push(['Vaikutukset ympäristötekijöittäin',`<h5>Ilmasto ja energia</h5>
+${tbl(['Suure','Alaraja','Perusarvio','Yläraja'],[['Sähkönkulutus, kWh/v',sm(kwh[0]),'<b>'+sm(kwh[1])+'</b>',sm(kwh[2])],['Hiilidioksidipäästöt, kg CO2/v',sm(co2[0]),'<b>'+sm(co2[1])+'</b>',sm(co2[2])],['Sähkönkulutus käyttäjää kohti, kWh/v',sm(pu[0]),'<b>'+sm(pu[1])+'</b>',sm(pu[2])]])}
+<p>Päästöt on laskettu sijaintiperusteisesti eli sähköverkon keskimääräisellä päästökertoimella. Microsoft ilmoittaa kattaneensa tilikaudella 2025 koko sähkönkulutuksensa uusiutuvan energian hankinnoilla,${r('msren')} joten markkinaperusteisesti laskettuna päästöt olisivat tätä pienemmät. Sijaintiperusteinen luku on varovaisempi.</p>
+<h5>Vesi</h5>
+<p>Datakeskusten jäähdytykseen kuluu arviolta ${sm(wat[1])} litraa vettä vuodessa (${rg(wat[0],wat[2])} l). Vesi kuluu datakeskusten sijaintipaikoilla, ei organisaation toimialueella. Sähköntuotannon välillinen vedenkulutus ei sisälly lukuun. Koko elinkaaren tarkasteluun perustuva vertailuluku on ${sm(lc.w)} litraa vuodessa, ja se on esitetty seuraavassa kohdassa.</p>
+<h5>Luonnonvarat, materiaalit ja jätteet</h5>
+<p>Palvelinlaitteiden valmistus kuluttaa metalleja ja mineraaleja ja tuottaa käytöstä poistuessaan sähkö- ja elektroniikkaromua. Organisaatio ei hanki laitteita Copilotin vuoksi, joten vaikutus on välillinen ja jakautuu kaikkien palvelun käyttäjien kesken. Kattavimman julkaistun kielimallin elinkaariarvioinnin${r('mistral')} mukaan laitteiden valmistus muodosti 11 % kasvihuonekaasupäästöistä ja 61 % materiaalien kulutuksesta.</p>
+<p>Elinkaariperusteinen vertailulaskelma on tehty mainitun arvioinnin vastauskohtaisilla yksikköluvuilla, jotka koskevat noin 400 tokenin vastausta. Pitkät ajot on skaalattu samassa suhteessa kuin energiakertoimissa (${nf(LF,1)}-kertaisina). Mallin koulutus on raportoitu lähteessä erikseen, eikä se sisälly lukuihin. Tulos on ${sm(lc.c)} kg CO2e, ${sm(lc.w)} litraa vettä ja ${sm(lc.sb)} g Sb-ekv. mineraalivarojen kulutusta vuodessa.</p>
+<p>${over?'Päästöjen vertailuluku on laskennallisen vaihteluvälin ylärajaa ('+sm(co2[2])+' kg) suurempi. ':''}Elinkaariarvioinnissa vastausta kohti lasketut päästöt ovat moninkertaiset tämän arvion perusarvoon verrattuna, koska mukana on palvelinlaitteiden valmistus ja malli on erilainen. Luvut koskevat toista mallia ja palvelua, joten ne ovat suuntaa antavia, mutta niitä käytetään johtopäätöksen herkkyystarkastelussa.</p>
+<h5>Mallien koulutus</h5>
+<p>Kielimallin koulutus on kertaluonteinen, suuri energian- ja vedenkäyttö, joka tehdään ennen mallin käyttöönottoa. Edellä mainitun elinkaariarvioinnin mukaan yhden suuren kielimallin koulutus ja ensimmäiset 18 käyttökuukautta tuottivat yhteensä 20 400 tonnia CO2e ja kuluttivat 281 000 m³ vettä.${r('mistral')} Microsoft ei julkaise Copilotin mallien koulutuksen vaikutuksia. Koulutuksen vaikutus jakautuu kaikkien mallin käyttäjien kesken, eikä yksittäisen asiakkaan osuutta voida laskea. Yksittäisen organisaation käyttöpäätös ei vaikuta siihen, koulutetaanko malli, joten koulutusta ei lueta tämän arvion lisävaikutuksiin.</p>
+<h5>Maaperä, vesistöt, ilma, kasvillisuus, eliöt ja luonnon monimuotoisuus</h5>
+<p>Toiminta ei aiheuta päästöjä maaperään, vesistöihin tai ilmaan eikä muuta maankäyttöä organisaation toimialueella. Välillisiä vaikutuksia syntyy datakeskusten maankäytöstä ja sähköntuotannosta niiden sijaintipaikoilla. Organisaation osuus näistä on käytön suhteessa hyvin pieni, eikä sitä voida kohdentaa tiettyyn paikkaan.</p>
+<h5>Väestö, ihmisten terveys, elinolot ja viihtyvyys</h5>
+<p>Toiminnasta ei aiheudu melua, liikennettä, hajua, pölyä eikä muita ympäristön kautta välittyviä vaikutuksia ihmisten terveyteen tai elinoloihin. Tekoälyn käytön vaikutukset työhön, yhdenvertaisuuteen ja tietosuojaan arvioidaan erikseen, koska ne eivät ole ympäristövaikutuksia.</p>
+<h5>Yhdyskuntarakenne, aineellinen omaisuus, maisema, kaupunkikuva ja kulttuuriperintö</h5>
+<p>Ei vaikutuksia. Toiminta ei edellytä rakentamista eikä muuta alueiden käyttöä.</p>
+<h5>Rajat ylittävät, välilliset ja yhteisvaikutukset</h5>
+<p>Sähkönkulutus, päästöt ja vedenkulutus syntyvät niissä maissa, joissa kyselyt käsitellään. Käsittelyn sijainti ei ole asiakkaan tiedossa, mutta se voi olla Suomen ulkopuolella.${r('eudb')} Yksittäisen organisaation vaikutus on pieni, mutta tekoälypalvelujen käytön kasvu lisää datakeskusten sähkön ja veden kokonaiskysyntää. Tämä yhteisvaikutus ei ole yksittäisen organisaation ratkaistavissa, mutta se on peruste seurata oman käytön kehitystä.</p>
+<h5>Onnettomuus- ja häiriöriskit</h5>
+<p>Toimintaan ei liity ympäristöonnettomuuden riskiä organisaation toimialueella. Datakeskusten riskit kuuluvat palveluntarjoajan ja sijaintimaiden viranomaisten valvontaan.</p>`]);
+ if(cmp)sec.push(['Suhteutus työpaikan muuhun kulutukseen',`<p>Taulukko suhteuttaa Copilotin vuotuisen sähkönkulutuksen (${sm(kwh[1])} kWh, vaihteluväli ${rg(kwh[0],kwh[2])}) ja päästöt työpaikan tavallisiin kulutuskohteisiin.</p>
+${tbl(['Vertailukohde','Yksikkökulutus','Copilotin vuosikulutus vastaa'],[
+['Suodatinkahvin keitto','0,1 kWh / 10 min'+r('helen'),sm(kwh[1]/0.1)+' keittokertaa ('+rg(kwh[0]/0.1,kwh[2]/0.1)+')'],
+['Kahvi papukoneesta tai automaatista','0,02–0,05 kWh / kuppi'+r('anwb'),rg(kwh[1]/0.05,kwh[1]/0.02)+' kuppia'],
+['Kannettava tietokone','0,04 kWh / h'+r('helen'),sm(kwh[1]/0.04)+' käyttötuntia ('+rg(kwh[0]/0.04,kwh[2]/0.04)+')'],
+['Pöytätietokone','0,14–0,50 kWh / h'+r('helen'),rg(kwh[1]/0.5,kwh[1]/0.14)+' käyttötuntia'],
+['Näyttö','0,05 kWh / h'+r('savonia'),sm(kwh[1]/0.05)+' käyttötuntia ('+rg(kwh[0]/0.05,kwh[2]/0.05)+')'],
+['Toimiston valaistus',sm(light)+' kWh / m² / v'+r('ym'),sm(kwh[1]/light)+' m² vuoden ajan ('+rg(kwh[0]/light,kwh[2]/light)+')'],
+['Henkilöautolla ajo','132 g CO2 / km'+r('traficom'),sm(car[1])+' km ('+rg(car[0],car[2])+')']
+])}
+<p>Käyttäjää kohti Copilot kuluttaa ${sm(pu[1])} kWh vuodessa (${rg(pu[0],pu[2])}). Kannettava tietokone kuluttaa ${sm(0.04*h*d)} kWh ja näyttö ${sm(0.05*h*d)} kWh, kun niitä käytetään ${nf(h,1)} tuntia päivässä ${nf(d)} työpäivänä. Valaistuksen luku on laskettu toimistorakennuksen vakioidun käytön arvoista. Kahviautomaatin luku on kuluttajalaitteelle eikä sisällä valmiustilan kulutusta.</p>`]);
+ sec.push(['Vaihtoehtojen vertailu',tsOn?`<p><b>Laskelma on suuntaa antava, eikä sitä tule käyttää arvion johtopäätöksen perusteena.</b> Säästynyt työaika käytetään yleensä muihin tehtäviin, eikä työasemia sammuteta aiemmin, joten organisaation kokonaiskulutus ei välttämättä pienene. Ajansäästön luvut ovat toisesta organisaatiosta, eikä niitä ole todennettu tässä organisaatiossa.</p>
+<p>Vaihtoehdossa VE1 osa työtehtävistä valmistuu nopeammin kuin vaihtoehdossa VE0. Britannian valtionhallinnon tutkimuksissa Copilotin käyttäjät säästivät työaikaa keskimäärin 19 minuuttia päivässä vertailuryhmään nähden${r('dwp')} ja oman ilmoituksensa mukaan 26 minuuttia päivässä.${r('gds')} Laskelma vertaa Copilotin sähkönkulutusta siihen sähköön, jonka työasema kuluttaisi saman työn tekemiseen pidemmässä ajassa.</p>
+${tbl(['Skenaario','Ajansäästö min/pv','Työaseman teho W','Copilot kWh','Säästynyt työasemasähkö kWh','Netto kWh','Netto kg CO2'],sc.map(s=>[s.n,nf(s.ts),nf(s.p*1000),sm(s.ai),sm(s.sv),'<b>'+sg(s.e)+'</b>','<b>'+sg(s.c)+'</b>']))}
+<p>Luvut ovat käyttäjää kohti vuodessa. Työaseman teho on kannettava (40 W), kannettava ja näyttö (90 W) tai pöytätietokone ja näyttö (190 W).${r('helen','savonia')} Työaseman sähkön päästökerroin on Suomen ${EFFI} g CO2/kWh, Copilotin skenaarion mukaan ${EF[2]}, ${EF[1]} tai ${EF[0]} g CO2/kWh. Negatiivinen luku tarkoittaa, että VE1 kuluttaa vähemmän kuin VE0.</p>
+<p>Herkkyystarkastelussa (10 000 satunnaista yhdistelmää kertoimien vaihteluväleiltä, kolmiojakauma) sähkön nettovaikutus oli negatiivinen ${nf(pe)} %:ssa ja hiilidioksidipäästöjen ${nf(pc)} %:ssa yhdistelmistä. Päästöjen tulos on sähkön tulosta heikompi silloin, kun Copilotin laskenta tapahtuu Suomea päästöintensiivisemmässä sähköverkossa.</p>
+<p>Tavallinen kysely kattaa oman sähkönkulutuksensa, jos se säästää työasema-aikaa vähintään ${nf(beT[1])} sekuntia (${nf(beT[0])}–${nf(beT[2])} s). Pitkä ajo kattaa kulutuksensa, jos se säästää vähintään ${nf(beL[1],1)} minuuttia (${nf(beL[0],1)}–${nf(beL[2],1)} min).</p>
+<p><b>Tulkinnan rajoite:</b> säästynyt työaika käytetään yleensä muihin tehtäviin, eikä työasemia sammuteta aiemmin. Laskelma kuvaa siksi sähkönkulutusta tehtyä työmäärää kohti, ei organisaation kokonaiskulutuksen muutosta. Kokonaiskulutus pienenee vain, jos laitteiden käyttöaika tosiasiallisesti lyhenee.</p>`:`<p>Vaihtoehdossa VE0 tässä arvioitua sähkön- ja vedenkulutusta ei synny. Vaihtoehdossa VE1 kulutus on kohdan Vaikutukset ympäristötekijöittäin mukainen. Työajan säästön vaikutusta ei ole arvioitu.</p>`]);
+ sec.push(['Epävarmuudet ja tiedon puutteet',`<ul>
+<li>Microsoft ei julkaise Copilotin kyselykohtaista sähkön- tai vedenkulutusta. Kertoimet kuvaavat suuria kielimalleja yleisesti.${r('joule','msblog')}</li>
+<li>Kyselyjen kulutus jakautuu vinosti. OpenAI:n mittauksessa mediaani oli 0,33 Wh mutta keskiarvo 2,9 Wh, koska pieni osa raskaista ajoista nostaa keskiarvoa.${r('openai')} Yksittäiset pitkät agenttiajot voivat kuluttaa kymmeniä wattitunteja.${r('jegham')}</li>
+<li>${{arvio:'Kyselymäärät ja niiden jako tavallisiin kyselyihin ja pitkiin ajoihin ovat laatijan arvio.',dash:'Kyselymäärät perustuvat Copilot Dashboardin (Viva Insights) mittariin Total Copilot actions taken, joka laskee Copilot-toiminnot kaikissa Microsoft 365 -sovelluksissa.'+r('dash')+' Toiminnot eivät vastaa yksi yhteen kielimallin kutsuja, ja osa sovelluskohtaisista mittareista on vajaita, jos organisaatio ei ole sallinut valinnaista diagnostiikkatietoa. Raportti ei erittele tavallisia kyselyjä ja pitkiä ajoja, joten jako on laatijan arvio.',admin:'Kyselymäärät perustuvat Microsoft 365 -hallintakeskuksen Copilot-käyttöraporttiin. Raportin kehotemäärä koskee Copilot Chatiin lähetettyjä kehotteita, joten sovellusten muut Copilot-toiminnot, kuten tekstin uudelleenkirjoitus Wordissa tai kokousyhteenveto Teamsissa, eivät sisälly siihen, ja todellinen käyttö voi olla raportoitua suurempi.'+r('msrep')+' Raportti ei erittele tavallisia kyselyjä ja pitkiä ajoja, joten jako on laatijan arvio.'}[$('src').value]}</li>
+<li>${flex?'Laskennan sijainti ja siten sähkön päästökerroin ei ole asiakkaan tiedossa. Tämä on päästöarvion suurin yksittäinen epävarmuus.':'Laskenta pysyy EU:n alueella, mutta käsittelymaata ei tiedetä. Päästökerroin vaihtelee siksi Suomen ja EU:n keskiarvon välillä, mikä on päästöarvion suurin yksittäinen epävarmuus.'}</li>
+<li>Mallien ja laitteiden tehokkuus muuttuu nopeasti, joten kertoimet vanhenevat.</li>
+<li>Ulkopuolisten asiantuntijoiden kanssa laadittu ja vertaisarvioitu elinkaariarviointi antaa vastausta kohti moninkertaiset päästöt tämän arvion kertoimiin verrattuna.${r('mistral')} Laskennallinen vaihteluväli ei siksi ole ehdoton yläraja.</li>
+<li>Mallien koulutuksen ja laitteiden valmistuksen vaikutuksia ei voida kohdentaa yksittäiselle asiakkaalle. Laitteiden valmistus on mukana vain vertailulaskelmassa, ja koulutus on arvioitu laadullisesti.</li>
+${tsOn?'<li>Työajan säästön luvut ovat Britannian valtionhallinnosta, eikä niiden siirrettävyyttä tähän organisaatioon ole todennettu.</li>':''}
+</ul>`]);
+ sec.push(['Merkittävyyden arviointi ja johtopäätös',`<p>Tekoälypalvelujen ympäristövaikutuksille ei ole vakiintunutta merkittävyysrajaa. Arviossa ei siksi käytetä numeerisia luokkarajoja, vaan vaikutus suhteutetaan kahteen lähteistettyyn vertailukohtaan: käyttäjän työaseman kulutukseen ja henkilöautolla ajettuihin kilometreihin. Työasema on kannettava tietokone (0,04 kWh/h) ja näyttö (0,05 kWh/h), joita käytetään ${nf(h,1)} tuntia päivässä ${nf(d)} työpäivänä.</p>
+${tbl(['Käyttäjää kohti vuodessa','Alaraja','Perusarvio','Yläraja'],[
+['Copilotin sähkönkulutus, % työaseman sähköstä ('+sm(ws)+'&nbsp;kWh)'+r('helen','savonia'),sm(share[0])+'&nbsp;%','<b>'+sm(share[1])+'&nbsp;%</b>',sm(share[2])+'&nbsp;%'],
+['Copilotin päästöt, % työaseman päästöistä ('+sm(wsC)+'&nbsp;kg CO2, Suomen sähkö)'+r('fingrid'),sm(cshare[0])+'&nbsp;%','<b>'+sm(cshare[1])+'&nbsp;%</b>',sm(cshare[2])+'&nbsp;%'],
+['Copilotin päästöt henkilöautokilometreinä (132 g CO2/km)'+r('traficom'),sm(ukm[0])+'&nbsp;km','<b>'+sm(ukm[1])+'&nbsp;km</b>',sm(ukm[2])+'&nbsp;km'],
+['Elinkaarivertailun päästöt henkilöautokilometreinä'+r('mistral'),'','<b>'+sm(lcKm)+'&nbsp;km</b>','']])}
+<p>Sähkönkulutuksena Copilotin osuus on pieni. Päästöinä osuus on suurempi, koska työaseman sähkö on suomalaista ja vähäpäästöistä, kun taas Copilotin laskenta voi tapahtua päästöintensiivisemmissä sähköverkoissa. Työaseman päästöt ovat itsessään pienet, joten prosenttiosuus antaa vaikutuksesta todellista suuremman kuvan. Absoluuttisesti Copilotin päästöt käyttäjää kohti vastaavat laskennallisella ylärajalla ${sm(ukm[2])} kilometrin ja elinkaarivertailun mukaan ${sm(lcKm)} kilometrin ajoa henkilöautolla vuodessa.</p>
+<p>Vedenkulutus käyttäjää kohti vuodessa on datakeskuksen jäähdytysvetenä ${sm(wat[1]/(u||1))} l (${rg(wat[0]/(u||1),wat[2]/(u||1))} l) ja elinkaarivertailun mukaan ${sm(lc.w/(u||1))} l. Suurempikin luku vastaa yhden henkilön kotitalousvedenkulutusta ${sm(lc.w/(u||1)/113)} vuorokauden ajalta, kun kulutus on 113 litraa vuorokaudessa.${r('tts')}</p>
+<p>Laatijan arvio on, että ilmasto- ja energiavaikutus on käyttäjää kohti pieni myös suurimmalla tässä esitetyllä luvulla. Vedenkulutus ja luonnonvarojen käyttö ovat välillisiä ja organisaation osuudelta pieniä. Muihin vaikutusluokkiin toiminnalla ei ole vaikutuksia organisaation toimialueella.</p>
+<p>Arvion perusteella Copilotin käytöstä ei aiheudu sellaisia ympäristövaikutuksia, jotka edellyttäisivät käytön rajoittamista. Arvio on päivitettävä, jos käyttö muuttuu olennaisesti.</p>`]);
+ sec.push(['Haitallisten vaikutusten ehkäisy ja lieventäminen',`<ul>
+<li>Lisenssit kohdistetaan käyttäjille, jotka käyttävät palvelua aktiivisesti. Käyttöä seurataan Copilot-käyttöraportista.${r('msrep')}</li>
+<li>Käyttäjiä ohjeistetaan valitsemaan päättely- ja agenttitoiminnot silloin, kun tehtävä niitä edellyttää. Pitkä ajo kuluttaa sähköä noin 13 kertaa tavallisen kyselyn verran.${r('joule')}</li>
+<li>${flex?'Flex routing -asetus tarkistetaan. Kun se on pois päältä, laskenta pysyy EU:n alueella.':'Flex routing -asetus pidetään pois päältä, jolloin laskenta pysyy EU:n alueella.'}${r('eudb')}</li>
+<li>Agenttien ja automaatioiden käyttöönotossa arvioidaan ajojen määrä ja kesto ennen laajaa käyttöä.</li>
+</ul>`]);
+ sec.push(['Seuranta',`<p>Arvio päivitetään vuosittain sekä silloin, kun käyttäjämäärä tai käyttötapa muuttuu olennaisesti. Käyttömäärät saadaan kattavimmin Copilot Dashboardista (Viva Insights), joka laskee Copilot-toiminnot kaikissa sovelluksissa.${r('dash')} Microsoft 365 -hallintakeskuksen käyttöraportti kattaa Copilot Chatin kehotteet. Microsoft 365 -palvelujen käytöstä aiheutuvat päästöt saadaan Emissions Impact Dashboard for Microsoft 365 -raportista, jonka sovellusluettelossa Copilotia ei kuitenkaan eritellä.${r('msrep')} Kertoimet tarkistetaan päivityksen yhteydessä uusimmista lähteistä.</p>`]);
+ sec.push(['Laatiminen ja osallistuminen',`<p>Arvion on laatinut ${authorTxt}. Laatijan pätevyys: ${tx('qual').replace(/[.\s]+$/,'')}. Arvio on laadittu ${aorg?'ulkopuolisena asiantuntijatyönä ':''}julkaistujen lähteiden perusteella. Erillistä kuulemista ei ole järjestetty, koska kyse ei ole lakisääteisestä arviointimenettelystä.</p>`]);
+ sec.push(['Lähteet',`<ol class="src">${used.map(k=>S.find(x=>x[0]===k)).map(s=>`<li>${s[1]} <a href="${s[2]}">${s[2]}</a></li>`).join('')}</ol><p>Lähteet on tarkistettu 13.–14.12.2026.</p>`]);
+ $('paper').innerHTML=`${isEx?'<p class="exw">Huomio: lähtötiedot vastaavat laskurin esimerkkiarvoja. Tarkista ennen käyttöä, että ne kuvaavat organisaation todellista käyttöä.</p>':''}<h3>Arvio tekoälyn käytön ympäristövaikutuksista: Microsoft 365 Copilot</h3>
+${tbl(['Asiakirjan tiedot',''],[['Organisaatio',esc(org)],['Laatija',authorTxt],['Päiväys',today],['Asianumero',esc($('dnro').value.trim()||'[täydennä]')],['Tarkastelujakso',`12 kuukautta, ${nf(d)} työpäivää`]])}
+${sec.map((s,i)=>`${s[0]==='Lähteet'?'<div class="sig"><div>Paikka ja päiväys</div><div>Laatija</div><div>Hyväksyjä</div></div>':''}<h4>${i?i+'. ':''}${s[0]}</h4>${s[1]}`).join('')}
+<p style="font-size:13px;color:var(--mut);margin-top:20px">Laskenta: Wolflaken Copilot-YVA-laskuri, yva.wolflake.fi. Luvut ovat julkaistuihin lähteisiin perustuvia suuruusluokka-arvioita, eivät mittauksia organisaation omasta käytöstä.</p>`;
+ txt=$('paper').innerText;
+ try{const s={};ids.forEach(k=>s[k]=$(k).value);cks.forEach(k=>s[k]=$(k).checked);localStorage.setItem('copilotYva3',JSON.stringify(s))}catch(e){}
+}
+$('frm').addEventListener('input',calc);
+$('frm').addEventListener('change',calc);
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=P[b.dataset.i].v;Object.keys(v).forEach(k=>$(k).value=v[k]);calc()});
+let own=false;try{own=window.self===window.top}catch(e){}
+if(own){$('pr').hidden=false;$('pr').addEventListener('click',()=>{const t=document.title;document.title='Copilot-ymparistoarvio '+($('org').value.trim()||'');window.addEventListener('afterprint',()=>{document.title=t},{once:true});window.print()})}
+$('cp').addEventListener('click',async()=>{
+ const ok=()=>$('cpok').textContent='Kopioitu. Liitä Wordiin tai asiakirjapohjaan.';
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([$('paper').innerHTML],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);ok()}
+ catch(e){try{await navigator.clipboard.writeText(txt);ok()}catch(e2){$('cpok').textContent='Kopiointi estetty. Maalaa teksti ja kopioi käsin.'}}
+});
+calc();
+}
+</script>
+</body>
+</html>
